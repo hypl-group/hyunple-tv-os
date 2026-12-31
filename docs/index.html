@@ -43,7 +43,7 @@
     <div class="row"><input id="txtInp" placeholder="TV에 보낼 텍스트"><button class="pri" style="max-width:72px" onclick="sendTxt()">전송</button></div>
   </div>
 <script>
-const SB_URL="https://supabase.co",SB_KEY="sb_publishable_BbZ3-aRxUFuzln7OaFo2yw_YlfDoMwM";
+const SB_URL="https://tdvioopckgrjhxhwyrul.supabase.co",SB_KEY="sb_publishable_BbZ3-aRxUFuzln7OaFo2yw_YlfDoMwM";
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const params=new URLSearchParams(location.search),pairCode=params.get("code")||localStorage.getItem("hp_pair_code")||"";
 if(params.get("code"))localStorage.setItem("hp_pair_code",params.get("code"));
