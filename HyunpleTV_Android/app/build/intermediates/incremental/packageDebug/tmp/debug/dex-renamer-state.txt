@@ -1,0 +1,10 @@
+#Thu Dec 31 21:17:37 KST 2026
+base.0=/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/build/intermediates/dex/debug/mergeExtDexDebug/classes.dex
+base.1=/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
+base.2=/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/build/intermediates/dex/debug/mergeProjectDexDebug/1/classes.dex
+path.0=classes.dex
+path.1=0/classes.dex
+path.2=1/classes.dex
+renamed.0=classes.dex
+renamed.1=classes2.dex
+renamed.2=classes3.dex
