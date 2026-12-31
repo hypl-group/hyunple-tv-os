@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:'Paperlogy';src:url('font.ttf') format('truetype');font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;touch-action:manipulation;font-family:'Paperlogy',sans-serif}
+*:focus,*:active{outline:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#008599 url('main.png') center/cover no-repeat;color:#fff}
+.layer{position:absolute;inset:0;display:none;flex-direction:column;z-index:10}.layer.active{display:flex}
+#splashLayer,#updateLayer{align-items:center;justify-content:center;text-align:center}
+.splash-text{font-size:3.4vw}.upd-line1{font-size:2.3vw;margin-bottom:.7vw}.upd-line2{font-size:2.1vw;margin-bottom:.7vw}.upd-danger{color:#FF1E1E}.upd-line3{font-size:2vw}
+.dialog-box{background:rgba(0,40,48,.95);border:2px solid rgba(255,255,255,.3);border-radius:1.4vw;padding:2.4vw 3.2vw;text-align:center;max-width:52vw}
+.dialog-btns{display:flex;gap:1.2vw;justify-content:center;margin-top:1.8vw}
+.tile{background:rgba(0,38,46,.85);border:2px solid rgba(255,255,255,.28);color:#fff;padding:.8vw 1.6vw;border-radius:1vw;font-size:1.3vw;cursor:pointer}
+.tile.sel,.tile.pri,.tile:active{background:#00B8D4;color:#00252C;border-color:#fff}
+#setupLayer{padding:4.4vw 5.4vw;background:rgba(0,36,44,.75);justify-content:space-between}
+.qo-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1vw}
+.qo-bar{width:100%;height:4px;background:rgba(255,255,255,.22);border-radius:2px}.qo-fill{height:100%;background:#80F1FF;transition:width .4s}
+.qo-row{display:flex;gap:.9vw;flex-wrap:wrap}.qo-bot{display:flex;justify-content:space-between}
+.top-status{position:absolute;top:2.2vw;right:2.8vw;display:flex;gap:1.4vw;background:rgba(0,42,50,.45);padding:.55vw 1.3vw;border-radius:2vw;font-size:1.25vw}
+.dock-bar{position:absolute;bottom:3.2vw;left:50%;transform:translateX(-50%);display:flex;gap:1vw;background:rgba(28,32,38,.84);border:2px solid rgba(255,255,255,.2);border-radius:1.5vw;padding:.85vw 1.2vw}
+.dock-item{width:5.8vw;height:5.8vw;background:#B8C2C8;border-radius:1.1vw;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:background .12s}
+.dock-item.focused{background:#fff}.dock-sym{font-size:2.4vw;color:#162026}.dock-txt{font-size:.95vw;color:#162026;margin-top:.25vw}
+.qml-page{background:rgba(0,38,46,.92);padding:3.8vw 5vw}
+.qs-list{width:46vw;margin:1.5vw auto 0;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.7vw;padding-bottom:2vw}
+.qs-row{background:rgba(0,32,39,.9);border:1px solid rgba(255,255,255,.24);border-radius:1vw;padding:1vw 1.6vw;display:flex;justify-content:space-between;align-items:center;font-size:1.3vw;cursor:pointer}
+.qs-row:active{background:#00B8D4;color:#00252C}.qs-desc{font-size:1.1vw;color:#A6F4FF}
+.two-col{display:grid;grid-template-columns:1fr 1.2fr;gap:2vw;flex:1;margin-top:1.5vw;overflow:hidden}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15vw,1fr));gap:1.1vw;overflow-y:auto;flex:1;margin-top:1.5vw}
+.m-card{background:rgba(255,255,255,.12);border-radius:1vw;padding:1.2vw;text-align:center;cursor:pointer}
+#viewerLayer{background:#000;align-items:center;justify-content:center;z-index:40}#viewerLayer video,#viewerLayer img{width:100vw;height:100vh;object-fit:contain}
+</style>
+
+<script>
+window.showToast = function(msg) {
+  let t = document.getElementById("tvOsToast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "tvOsToast";
+    t.style.cssText = "position:fixed;bottom:4.5vw;left:50%;transform:translateX(-50%);background:rgba(0,32,40,0.94);border:2px solid #80F0FF;color:#fff;padding:0.9vw 2.2vw;border-radius:2vw;font-size:1.3vw;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.6);transition:opacity 0.25s;pointer-events:none;white-space:nowrap";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = "1";
+  clearTimeout(window._toastTmr);
+  window._toastTmr = setTimeout(function() { t.style.opacity = "0"; }, 2400);
+};
+window.alert = function(msg) { window.showToast(msg); };
+</script>
+
+</head>
+<body>
+<div id="splashLayer" class="layer active"><div class="splash-text">로딩중...</div></div>
+<div id="askUpdateLayer" class="layer" style="align-items:center;justify-content:center;background:rgba(0,0,0,.6)">
+  <div class="dialog-box"><div style="font-size:1.9vw;margin-bottom:.8vw">새 업데이트가 있습니다</div><div id="askUpdVer" style="font-size:1.3vw;color:#80F0FF">지금 업데이트할까요?</div>
+  <div class="dialog-btns"><button class="tile pri" onclick="startOta()">업데이트</button><button class="tile" onclick="proceedAfterSplash()">나중에 (홈으로)</button></div></div>
+</div>
+<div id="updateLayer" class="layer">
+  <div class="upd-line1">TV를 업데이트하고 있어요!</div>
+  <div class="upd-line2">업데이트 도중 기기를 끄면 기기에 <span class="upd-danger">치명적 오류</span>가 발생할수 있어요!</div>
+  <div class="upd-line3">기기 업데이트중.......</div>
+  <div style="width:46vw;margin-top:2vw;text-align:left">
+    <div style="display:flex;justify-content:space-between;font-size:1.15vw;color:#A6F4FF;margin-bottom:.6vw">
+      <span id="updFileLabel">업데이트 파일 준비 중...</span>
+      <span id="updPercentLabel">0%</span>
+    </div>
+    <div style="width:100%;height:10px;background:rgba(255,255,255,.22);border-radius:5px;overflow:hidden">
+      <div id="updBarFill" style="height:100%;width:0%;background:#00E5FF;transition:width .2s"></div>
+    </div>
+  </div>
+</div>
+<div id="setupLayer" class="layer"></div>
+<div id="homeLayer" class="layer">
+  <div class="top-status"><span id="usbBadge" style="display:none;color:#80F0FF">🔌 USB 연결됨</span><span id="wifiBadge">● Wi-Fi</span><span id="clockText">00:00</span></div>
+  <div class="dock-bar" id="dockBar"></div>
+</div>
+<div id="settingsLayer" class="layer qml-page">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:3vw">설정</div><div style="font-size:1.25vw;color:#A6F4FF;margin-top:.4vw">카테고리를 선택해 시스템 환경을 조정합니다.</div></div>
+    <button class="tile" onclick="goHome()">홈으로</button>
+  </div>
+  <div class="two-col" style="grid-template-columns:0.8fr 1.4fr;margin-top:2vw">
+    <div class="qs-list" style="width:100%;margin:0" id="qsCatList"></div>
+    <div class="qs-list" style="width:100%;margin:0" id="qsList"></div>
+  </div>
+</div>
+<div id="btLayer" class="layer qml-page">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:3vw">Bluetooth</div><div style="font-size:1.25vw;color:#A6F4FF">블루투스 전원 및 연결된 기기를 관리합니다.</div></div>
+    <button class="tile" onclick="openSettings(1)">뒤로</button>
+  </div>
+  <div class="two-col" style="margin-top:2vw">
+    <div class="qs-list" style="width:100%;margin:0" id="btLeft"></div>
+    <div class="qs-list" style="width:100%;margin:0" id="btRight"></div>
+  </div>
+</div>
+<div id="wifiLayer" class="layer qml-page">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:3vw">Wi-Fi</div><div style="font-size:1.25vw;color:#A6F4FF">연결할 네트워크를 선택하세요.</div></div>
+    <button class="tile" id="wifiBackBtn">뒤로</button>
+  </div>
+  <div class="two-col">
+    <div class="qs-list" style="width:100%;margin:0" id="wifiLeft"></div>
+    <div class="qs-list" style="width:100%;margin:0" id="wifiRight"></div>
+  </div>
+</div>
+<div id="browserLayer" class="layer" style="background:#00181E;z-index:35">
+  <div id="tvBrowserBar" style="display:flex;align-items:center;gap:.8vw;padding:.8vw 1.4vw;background:#002B33;border-bottom:2px solid rgba(128,240,255,.3)">
+    <button class="tile" style="padding:.5vw 1vw;font-size:1.15vw" onclick="tvBrowserBack()">◀ 뒤로</button>
+    <button class="tile" style="padding:.5vw 1vw;font-size:1.15vw" onclick="tvBrowserReload()">↻</button>
+    <div id="tvUrlBar" onclick="openBrowserUrlInput()" style="flex:1;background:#001419;border:2px solid #00B8D4;border-radius:.8vw;padding:.55vw 1.1vw;font-size:1.2vw;color:#D0F5FF;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">https://google.com</div>
+    <button class="tile" style="padding:.5vw 1.1vw;font-size:1.15vw" onclick="loadTvUrl('https://www.google.com')">Google</button>
+    <button class="tile pri" style="padding:.5vw 1.3vw;font-size:1.15vw" onclick="goHome()">🏠 홈으로</button>
+  </div>
+  <div style="flex:1;width:100%;background:#00181E"></div>
+</div>
+<div id="mediaLayer" class="layer qml-page">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="font-size:3vw" id="mediaTitle">미디어</div>
+    <div style="display:flex;gap:.8vw"><button class="tile" onclick="mediaUp()">상위 폴더</button><button class="tile" onclick="goHome()">홈으로</button></div>
+  </div>
+  <div class="media-grid" id="mediaGrid"></div>
+</div>
+<div id="viewerLayer" class="layer" onclick="closeViewer()"><video id="vidPlayer" controls autoplay style="display:none"></video><img id="imgViewer" style="display:none"></div>
+<script>
+const REPO="hypl-group/hyunple-tv-os",B=window.TvOS||null;
+let curLayer="splashLayer",apkUrl="",dockIdx=0,qoStep=0,qoLang="한국어",mStack=[],mDir="",manualChk=false;
+const docks=[{id:"media",n:"미디어",s:"▶"},{id:"store",n:"스토어",s:"⊞"},{id:"browser",n:"브라우저",s:"◎"},{id:"settings",n:"설정",s:"⚙"}];
+function showLayer(id){if(id!=='browserLayer'&&window.TvOS&&TvOS.closeNativeBrowser)TvOS.closeNativeBrowser();document.querySelectorAll('.layer').forEach(e=>e.classList.remove('active'));document.getElementById(id).classList.add('active');curLayer=id;}
+function goHome(){renderDock();showLayer("homeLayer");}
+function tick(){
+  const d=new Date();
+  document.getElementById("clockText").textContent=String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0');
+  if(B&&B.getStatus){try{const st=JSON.parse(B.getStatus());document.getElementById("wifiBadge").textContent=st.online?(st.ssid?"● "+st.ssid:"● 연결됨"):"○ 오프라인";document.getElementById("usbBadge").style.display=st.usbCount>0?"inline":"none";}catch(e){}}
+}
+setInterval(tick,2000);
+function renderQo(){
+  const el=document.getElementById("setupLayer");
+  const pct=Math.round(((qoStep+1)/4)*100);
+  const t=qoStep===0?"환영합니다!":(qoStep===1?"지역과 언어":(qoStep===2?"네트워크":"마이현플 계정"));
+  const d=qoStep===0?"현플 TV OS를 처음 시작합니다.<br>몇 가지 설정만 하면 바로 사용할 수 있어요.":(qoStep===1?"사용할 언어와 지역을 선택하세요.":(qoStep===2?"인터넷 연결은 지금 또는 나중에 설정할 수 있습니다.":"마이현플 앱/웹에서 6자리 OTP를 입력하거나 QR을 스캔해 TV를 연동하세요."));
+  let mid="";
+  if(qoStep===1){
+    mid='<div style="font-size:1.1vw;color:#8EF0FF;margin-top:.8vw">언어</div><div class="qo-row">'+["한국어","English","中文","日本語","Français"].map(l=>`<button class="tile ${qoLang===l?'sel':''}" onclick="qoLang='${l}';renderQo()">${l}</button>`).join("")+'</div><div style="font-size:1.1vw;color:#8EF0FF;margin-top:.8vw">지역</div><div class="qo-row"><button class="tile sel">대한민국</button></div>';
+  }else if(qoStep===2){
+    mid='<div class="qo-row"><button class="tile pri" onclick="openWifi(true)">Wi-Fi 연결</button><button class="tile" onclick="qoStep=3;renderQo()">나중에 연결</button></div>';}else if(qoStep===3){mid='<div class="qo-row"><button class="tile pri" onclick="openAccountModal(true)">6자리 OTP · QR 연동</button><button class="tile" onclick="finishOobe()">나중에 로그인</button></div>';
+  }
+  el.innerHTML=`<div><div class="qo-top"><span style="font-size:1.6vw">현플 TV OS</span><span style="font-size:1.15vw;color:#B2F8FF">초기 설정 · ${qoStep+1} / 4</span></div><div class="qo-bar"><div class="qo-fill" style="width:${pct}%"></div></div></div><div style="display:flex;flex-direction:column;gap:1.2vw"><div style="font-size:3.2vw">${t}</div><div style="font-size:1.4vw;color:#D0F5FF;line-height:1.5">${d}</div>${mid}</div><div class="qo-bot"><button class="tile" onclick="finishOobe()">건너뛰기</button><button class="tile pri" onclick="${qoStep<3?'qoStep++;renderQo()':'finishOobe()'}">${qoStep===3?'설정 완료':'다음'}</button></div>`;
+  showLayer("setupLayer");
+}
+function finishOobe(){localStorage.setItem("hp_oobe","1");if(B&&B.setSetupDone)B.setSetupDone(true);goHome();}
+function renderDock(){
+  const bar=document.getElementById("dockBar");bar.innerHTML="";
+  docks.forEach((a,i)=>{
+    const d=document.createElement("div");d.className="dock-item"+(i===dockIdx?" focused":"");
+    d.innerHTML=`<div class="dock-sym">${a.s}</div><div class="dock-txt">${a.n}</div>`;
+    d.onclick=()=>{dockIdx=i;renderDock();if(a.id==="settings")openSettings();else if(a.id==="store")openStore();else if(a.id==="media")openMediaRoots();else openBrowser();};
+    bar.appendChild(d);
+  });
+}
+let curSetCat = 0;
+function askConfirmAction(title, desc, onYes) {
+  let m = document.getElementById("sysConfirmModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "sysConfirmModal";
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:995;align-items:center;justify-content:center";
+    m.innerHTML = '<div class="dialog-box"><div id="scTitle" style="font-size:1.9vw;margin-bottom:.8vw"></div><div id="scDesc" style="font-size:1.25vw;color:#80F0FF"></div><div class="dialog-btns"><button id="scYes" class="tile pri">확인</button><button id="scNo" class="tile">취소</button></div></div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById("scTitle").textContent = title;
+  document.getElementById("scDesc").textContent = desc;
+  m.style.display = "flex";
+  document.getElementById("scYes").onclick = function() { m.style.display = "none"; onYes(); };
+  document.getElementById("scNo").onclick = function() { m.style.display = "none"; };
+}
+
+function openSliderModal(title, initVal, minVal, maxVal, unit, onApply) {
+  let m = document.getElementById("tvSliderModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "tvSliderModal";
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:996;align-items:center;justify-content:center";
+    m.innerHTML = '<div class="dialog-box" style="width:46vw"><div id="slTitle" style="font-size:1.9vw;margin-bottom:1.2vw"></div><div id="slValTxt" style="font-size:2.8vw;font-weight:800;color:#80F0FF;margin-bottom:1vw"></div><div style="display:flex;align-items:center;gap:1vw;margin-bottom:1.6vw"><button id="slMinus" class="tile" style="font-size:1.8vw;padding:.5vw 1.4vw">-</button><div style="flex:1;height:12px;background:rgba(255,255,255,0.2);border-radius:6px;overflow:hidden"><div id="slBar" style="height:100%;background:#00E5FF;width:50%;transition:width .15s"></div></div><button id="slPlus" class="tile" style="font-size:1.8vw;padding:.5vw 1.4vw">+</button></div><div class="dialog-btns"><button id="slOk" class="tile pri">적용</button><button id="slClose" class="tile">닫기</button></div></div>';
+    document.body.appendChild(m);
+  }
+  let cur = Math.max(minVal, Math.min(maxVal, initVal));
+  function sync() {
+    document.getElementById("slValTxt").textContent = cur + unit;
+    document.getElementById("slBar").style.width = Math.round(((cur - minVal) / (maxVal - minVal)) * 100) + "%";
+  }
+  document.getElementById("slTitle").textContent = title;
+  sync();
+  m.style.display = "flex";
+  document.getElementById("slMinus").onclick = function() { cur = Math.max(minVal, cur - 10); sync(); onApply(cur); };
+  document.getElementById("slPlus").onclick = function() { cur = Math.min(maxVal, cur + 10); sync(); onApply(cur); };
+  document.getElementById("slOk").onclick = function() { onApply(cur); m.style.display = "none"; openSettings(); };
+  document.getElementById("slClose").onclick = function() { m.style.display = "none"; };
+}
+
+function openInputModal(title, placeholder, onSubmit) {
+  let m = document.getElementById("tvInputModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "tvInputModal";
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:997;align-items:center;justify-content:center";
+    m.innerHTML = '<div class="dialog-box" style="width:62vw;max-width:62vw;padding:2vw">' +
+      '<div id="inTitle" style="font-size:1.7vw;margin-bottom:.9vw"></div>' +
+      '<div style="display:flex;gap:.8vw;align-items:center;margin-bottom:1vw">' +
+      '<input id="inField" type="text" readonly style="flex:1;padding:.8vw 1.1vw;font-size:1.5vw;border-radius:.8vw;border:2px solid #00E5FF;background:#00181E;color:#fff;outline:none">' +
+      '<button id="inToggleMask" class="tile" style="font-size:1.1vw">숨김/표시</button>' +
+      '</div>' +
+      '<div id="oskKeys" style="display:flex;flex-direction:column;gap:.45vw;margin-bottom:1.2vw"></div>' +
+      '<div class="dialog-btns" style="margin-top:.6vw"><button id="inOk" class="tile pri">확인</button><button id="inCancel" class="tile">취소</button></div>' +
+      '</div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById("inTitle").textContent = title;
+  const f = document.getElementById("inField");
+  f.value = "";
+  f.placeholder = placeholder;
+  let shift = false, masked = false;
+
+  const rowsLow = [
+    ["1","2","3","4","5","6","7","8","9","0","-","_"],
+    ["q","w","e","r","t","y","u","i","o","p","@","."],
+    ["a","s","d","f","g","h","j","k","l","!","?","#"],
+    ["SHIFT","z","x","c","v","b","n","m","SPACE","⌫"]
+  ];
+  const rowsUp = [
+    ["!","@","#","$","%","^","&","*","(",")","+","="],
+    ["Q","W","E","R","T","Y","U","I","O","P","/","~"],
+    ["A","S","D","F","G","H","J","K","L",":",";","*"],
+    ["SHIFT","Z","X","C","V","B","N","M","SPACE","⌫"]
+  ];
+
+  function renderKeys() {
+    const box = document.getElementById("oskKeys");
+    box.innerHTML = "";
+    const layout = shift ? rowsUp : rowsLow;
+    layout.forEach(function(r) {
+      const rowDiv = document.createElement("div");
+      rowDiv.style.cssText = "display:flex;gap:.4vw;justify-content:center";
+      r.forEach(function(k) {
+        const btn = document.createElement("button");
+        btn.className = "tile";
+        btn.style.cssText = "padding:.55vw 0;font-size:1.25vw;min-width:" + (k === "SPACE" ? "12vw" : (k === "SHIFT" || k === "⌫" ? "6.2vw" : "4vw")) + ";border-radius:.6vw";
+        btn.textContent = k === "SPACE" ? "띄어쓰기" : (k === "SHIFT" ? (shift ? "▲ 대문자" : "△ 소문자") : k);
+        btn.onclick = function() {
+          if (k === "SHIFT") { shift = !shift; renderKeys(); }
+          else if (k === "⌫") { f.value = f.value.slice(0, -1); }
+          else if (k === "SPACE") { f.value += " "; }
+          else { f.value += k; }
+        };
+        rowDiv.appendChild(btn);
+      });
+      box.appendChild(rowDiv);
+    });
+  }
+  renderKeys();
+  m.style.display = "flex";
+  document.getElementById("inToggleMask").onclick = function() { masked = !masked; f.type = masked ? "password" : "text"; };
+  document.getElementById("inOk").onclick = function() { m.style.display = "none"; onSubmit(f.value); };
+  document.getElementById("inCancel").onclick = function() { m.style.display = "none"; };
+}
+
+function openBluetooth() {
+  const info = (B && B.getBluetoothInfo) ? JSON.parse(B.getBluetoothInfo()) : { enabled: false, devices: [] };
+  const left = document.getElementById("btLeft");
+  const right = document.getElementById("btRight");
+  left.innerHTML =
+    '<div class="qs-row" onclick="toggleBtState(' + (!info.enabled) + ')"><div><div>Bluetooth 전원</div><div class="qs-desc">' + (info.enabled ? "켜짐 (클릭하여 끄기)" : "꺼짐 (클릭하여 켜기)") + '</div></div><span>' + (info.enabled ? "ON" : "OFF") + '</span></div>' +
+    '<div class="qs-row" onclick="openBluetooth()"><div><div>기기 목록 새로고침</div><div class="qs-desc">등록된 블루투스 장치 다시 불러오기</div></div><span>↻</span></div>';
+
+  right.innerHTML = "";
+  if (!info.enabled) {
+    right.innerHTML = '<div class="qs-row"><span>블루투스가 꺼져 있습니다. 왼쪽에서 전원을 켜세요.</span></div>';
+  } else if (!info.devices || !info.devices.length) {
+    right.innerHTML = '<div class="qs-row"><span>등록된 블루투스 기기가 없습니다.</span></div>';
+  } else {
+    info.devices.forEach(function(d) {
+      const r = document.createElement("div");
+      r.className = "qs-row";
+      r.innerHTML = '<div><div>' + d.name + '</div><div class="qs-desc">' + d.addr + ' · 등록됨</div></div><button class="tile" style="font-size:1vw;padding:.4vw 1vw">연결</button>';
+      r.onclick = function() { if (B && B.scanAndConnectBt) B.scanAndConnectBt(d.addr); alert(d.name + " 연결을 요청했습니다."); };
+      right.appendChild(r);
+    });
+  }
+  showLayer("btLayer");
+}
+
+function toggleBtState(en) {
+  if (B && B.toggleBluetooth) B.toggleBluetooth(en);
+  setTimeout(openBluetooth, 1200);
+}
+
+
+let devTapCount = 0, devTapTimer = null;
+function handleSysInfoTap() {
+  if (localStorage.getItem("hp_dev_mode") === "1") return;
+  devTapCount++;
+  clearTimeout(devTapTimer);
+  devTapTimer = setTimeout(function() { devTapCount = 0; }, 2000);
+  if (devTapCount >= 7) {
+    devTapCount = 0;
+    localStorage.setItem("hp_dev_mode", "1");
+    alert("개발자 옵션이 활성화되었습니다!");
+    openSettings(curSetCat);
+  }
+}
+
+async function openRollbackModal() {
+  let m = document.getElementById("rbModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "rbModal";
+    m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:998;align-items:center;justify-content:center";
+    m.innerHTML = '<div class="dialog-box" style="width:54vw;max-height:76vh;display:flex;flex-direction:column"><div style="font-size:1.8vw;margin-bottom:.6vw">이전 빌드 롤백 (안정화 버전)</div><div style="font-size:1.1vw;color:#A6F4FF;margin-bottom:1vw">다운로드 오류가 있던 구버전(2.2.2~2.4.1)은 자동 제외됩니다.</div><div id="rbList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.6vw;text-align:left;padding-right:.4vw"></div><div class="dialog-btns"><button class="tile" onclick="document.getElementById(\'rbModal\').style.display=\'none\'">닫기</button></div></div>';
+    document.body.appendChild(m);
+  }
+  const list = document.getElementById("rbList");
+  list.innerHTML = '<div class="qs-row"><span>GitHub 릴리스 목록 불러오는 중...</span></div>';
+  m.style.display = "flex";
+  try {
+    const r = await fetch("https://api.github.com/repos/hypl-group/hyunple-tv-os/releases?per_page=100");
+    const rels = await r.json();
+    const badVers = ["2.2.2", "2.3.0", "2.3.1", "2.4.0", "2.4.1"];
+    list.innerHTML = "";
+    rels.forEach(function(rel) {
+      const tag = (rel.tag_name || "").replace(/^v/, "");
+      if (!tag || badVers.includes(tag)) return;
+      const asset = (rel.assets || []).find(a => a.name && a.name.endsWith(".apk"));
+      if (!asset) return;
+      const row = document.createElement("div");
+      row.className = "qs-row";
+      row.innerHTML = '<div><div>v' + tag + '</div><div class="qs-desc">' + asset.name + '</div></div><button class="tile pri" style="font-size:1.05vw;padding:.4vw 1vw">이 버전 설치</button>';
+      row.onclick = function() {
+        m.style.display = "none";
+        apkUrl = asset.browser_download_url;
+        startOta();
+      };
+      list.appendChild(row);
+    });
+    if (!list.innerHTML) list.innerHTML = '<div class="qs-row"><span>설치 가능한 이전 버전이 없습니다.</span></div>';
+  } catch (e) {
+    list.innerHTML = '<div class="qs-row"><span>목록 조회 실패 (네트워크 확인)</span></div>';
+  }
+}
+
+let curBright = 80;
+function openSettings(catIdx) {
+  if (typeof catIdx === "number") curSetCat = catIdx;
+  const st = (B && B.getStatus) ? JSON.parse(B.getStatus()) : { ssid: "", volume: 50, model: "SM-P610", android: "16", online: false };
+  const ver = (B && B.getVersion) ? B.getVersion() : "2.1.0";
+  const acc = (window.getSavedAccount && window.getSavedAccount()) ? window.getSavedAccount() : null;
+
+  const cats = [
+    {
+      name: "계정 및 연동",
+      items: [
+        { t: "마이현플 계정", d: acc ? acc.email + " (연동됨)" : "로그인 필요 (6자리 OTP · QR)", fn: function() { if (window.openAccountModal) window.openAccountModal(false); } }
+      ]
+    },
+    {
+      name: "네트워크",
+      items: (function() {
+        const realSsid = (B && B.getCurrentSsid) ? B.getCurrentSsid() : (st.ssid || "");
+        const hasEth = (B && B.hasEthernet) ? B.hasEthernet() : false;
+        const arr = [
+          { t: "Wi-Fi", d: realSsid ? realSsid : "무선 네트워크 연결", fn: function() { openWifi(false); } }
+        ];
+        if (hasEth) arr.push({ t: "유선 랜", d: "이더넷 연결됨", fn: function() {} });
+        arr.push({ t: "Bluetooth", d: "TV 내부에서 기기 연결 · 관리", fn: function() { openBluetooth(); } });
+        arr.push({ t: "네트워크 정보", d: st.online ? (realSsid ? "연결됨 (" + realSsid + ")" : "인터넷 연결됨") : "연결 안 됨", fn: function() {} });
+        return arr;
+      })()
+    },
+    {
+      name: "화면 및 소리",
+      items: [
+        { t: "화면 밝기", d: curBright + "%", fn: function() { openSliderModal("화면 밝기 조절", curBright, 10, 100, "%", function(v) { curBright = v; if (B && B.execRoot) B.execRoot("settings put system screen_brightness_mode 0; settings put system screen_brightness " + Math.round(v * 2.55)); }); } },
+        { t: "소리 (볼륨)", d: (st.volume || 50) + "%", fn: function() { openSliderModal("미디어 볼륨 조절", st.volume || 50, 0, 100, "%", function(v) { if (B && B.setVolume) B.setVolume(v); }); } }
+      ]
+    },
+    {
+      name: "기기 및 업데이트",
+      items: [
+        { t: "시스템 정보", d: "현플 TV OS v" + ver + " (" + (st.model || "SM-P610") + ")", fn: function() { handleSysInfoTap(); } },
+        { t: "시스템 업데이트", d: "최신 버전 확인 및 OTA 설치", fn: function() { openUpdatePage(); } }
+      ]
+    },
+    {
+      name: "전원 및 초기화",
+      items: [
+        { t: "재부팅", d: "시스템 다시 시작", fn: function() { askConfirmAction("재부팅할까요?", "기기를 다시 시작합니다.", function() { if (B && B.execRoot) B.execRoot("svc power reboot"); }); } },
+        { t: "종료", d: "전원 끄기", fn: function() { askConfirmAction("전원을 끌까요?", "TV OS 기기를 종료합니다.", function() { if (B && B.execRoot) B.execRoot("svc power shutdown"); }); } },
+        { t: "초기화", d: "모든 설정 삭제 후 재부팅", fn: function() { askConfirmAction("기기를 초기화할까요?", "계정과 모든 설정이 삭제되고 초기 설정으로 돌아갑니다.", function() { localStorage.clear(); if (B && B.execRoot) B.execRoot("rm -f /data/adb/hyunple_tv_setup.done /data/adb/hyunple_account.json && rm -rf /data/data/com.hyunple.tv/shared_prefs /data/data/com.hyunple.tv/app_webview && svc power reboot"); }); } }
+      ]
+    }
+  ];
+
+  if (localStorage.getItem("hp_dev_mode") === "1") {
+    cats.push({
+      name: "개발자 옵션",
+      items: [
+        { t: "이전 빌드 롤백", d: "안정화된 과거 버전 선택 다운그레이드", fn: function() { openRollbackModal(); } },
+        { t: "무선 ADB (Wi-Fi 5555) 켜기", d: "USB 케이블 없이 PC에서 무선 연결 허용", fn: function() { if (B && B.execRoot) { B.execRoot("setprop service.adb.tcp.port 5555 && stop adbd && start adbd"); alert("무선 ADB(포트 5555)가 활성화되었습니다!"); } } },
+        { t: "순정 Android 설정 열기", d: "기본 시스템 설정 앱 실행", fn: function() { if (B && B.execRoot) B.execRoot("am start -a android.settings.SETTINGS"); } },
+        { t: "WebView 캐시 초기화", d: "임시 캐시 삭제 후 앱 재시작", fn: function() { if (B && B.execRoot) B.execRoot("rm -rf /data/data/com.hyunple.tv/cache/* && am force-stop com.hyunple.tv && am start -n com.hyunple.tv/.MainActivity"); } },
+        { t: "개발자 옵션 숨기기", d: "개발자 모드를 다시 비활성화합니다", fn: function() { localStorage.removeItem("hp_dev_mode"); curSetCat = 0; openSettings(0); } }
+      ]
+    });
+  }
+
+  const catBox = document.getElementById("qsCatList");
+  const listBox = document.getElementById("qsList");
+  catBox.innerHTML = "";
+  listBox.innerHTML = "";
+
+  cats.forEach(function(c, idx) {
+    const btn = document.createElement("div");
+    btn.className = "qs-row";
+    if (idx === curSetCat) btn.style.cssText = "background:#00B8D4;color:#00252C;border-color:#fff;font-weight:700";
+    btn.innerHTML = "<span>" + c.name + "</span><span>▶</span>";
+    btn.onclick = function() { openSettings(idx); };
+    catBox.appendChild(btn);
+  });
+
+  cats[curSetCat].items.forEach(function(it) {
+    const r = document.createElement("div");
+    r.className = "qs-row";
+    r.innerHTML = '<div><div>' + it.t + '</div><div class="qs-desc">' + it.d + '</div></div>';
+    r.onclick = it.fn;
+    listBox.appendChild(r);
+  });
+
+  showLayer("settingsLayer");
+}
+
+function openWifi(fromOobe){
+  document.getElementById("wifiBackBtn").onclick=function(){fromOobe?renderQo():openSettings();};
+  const st=(B&&B.getStatus)?JSON.parse(B.getStatus()):{ssid:""};
+  document.getElementById("wifiLeft").innerHTML='<div class="qs-row"><span>현재 연결</span><span class="qs-desc">'+(st.ssid||"연결 안 됨")+'</span></div><div class="qs-row" onclick="scanW('+fromOobe+')"><span>주변 네트워크 검색</span><span class="qs-desc">새로고침 ↻</span></div>';
+  showLayer("wifiLayer");setTimeout(function(){scanW(fromOobe);},150);
+}
+function scanW(fromOobe){
+  const box=document.getElementById("wifiRight");box.innerHTML='<div class="qs-row"><span>검색 중...</span></div>';
+  if(!B||!B.scanWifi)return;
+  const nets=JSON.parse(B.scanWifi());box.innerHTML="";
+  if(!nets.length){box.innerHTML='<div class="qs-row"><span>검색된 네트워크 없음</span></div>';return;}
+  nets.forEach(function(n){
+    const r=document.createElement("div");r.className="qs-row";
+    r.innerHTML='<span>'+n.ssid+'</span><span class="qs-desc">'+(n.secure?"🔒 보안":"개방")+'</span>';
+    r.onclick=function(){
+      if(!n.secure){if(B.connectWifi){B.connectWifi(n.ssid,"");setTimeout(function(){openWifi(fromOobe);},2500);}return;}
+      openInputModal(n.ssid + " 연결", "Wi-Fi 비밀번호 입력", function(pw){if(pw&&B.connectWifi){B.connectWifi(n.ssid,pw);setTimeout(function(){openWifi(fromOobe);},2500);}});
+    };
+    box.appendChild(r);
+  });
+}
+
+function openMediaRoots(){
+  mStack=[];mDir="";document.getElementById("mediaTitle").textContent="미디어";
+  const g=document.getElementById("mediaGrid");g.innerHTML="";if(!B||!B.getStorageRoots)return;
+  JSON.parse(B.getStorageRoots()).forEach(function(r){
+    const c=document.createElement("div");c.className="m-card";
+    c.innerHTML='<div style="font-size:2.8vw">'+(r.usb?"🔌":"💾")+'</div><div style="font-size:1.2vw;margin-top:.5vw">'+r.name+'</div>';
+    c.onclick=function(){openMediaDir(r.path,r.name);};g.appendChild(c);
+  });
+  showLayer("mediaLayer");
+}
+function openMediaDir(p,lb){
+  if(mDir)mStack.push(mDir);mDir=p;document.getElementById("mediaTitle").textContent=lb||p;
+  const g=document.getElementById("mediaGrid");g.innerHTML="";
+  JSON.parse(B.listMedia(p)).forEach(function(e){
+    const c=document.createElement("div");c.className="m-card";
+    c.innerHTML='<div style="font-size:2.6vw">'+(e.type==="dir"?"📁":(e.type==="video"?"🎬":"🖼️"))+'</div><div style="font-size:1.1vw;margin-top:.5vw;word-break:break-all">'+e.name+'</div>';
+    c.onclick=function(){
+      if(e.type==="dir")openMediaDir(e.path,e.name);
+      else{
+        const v=document.getElementById("vidPlayer"),im=document.getElementById("imgViewer");
+        if(e.type==="video"){im.style.display="none";v.style.display="block";v.src=e.url;v.play();}
+        else{v.pause();v.src="";v.style.display="none";im.style.display="block";im.src=e.url;}
+        showLayer("viewerLayer");
+      }
+    };
+    g.appendChild(c);
+  });
+}
+function mediaUp(){if(mStack.length){const p=mStack.pop();mDir="";openMediaDir(p,p);}else if(mDir)openMediaRoots();else goHome();}
+function closeViewer(){const v=document.getElementById("vidPlayer");v.pause();v.src="";showLayer("mediaLayer");}
+window.onUpdateAvailable=function(t){if(window.onUpdateCheckResult)window.onUpdateCheckResult(true,t,"");};
+window.onNoUpdate=function(){if(window.onUpdateCheckResult)window.onUpdateCheckResult(false,"","");else if(typeof proceedAfterSplash==="function")proceedAfterSplash();};
+window.onUpdateCheckResult=function(has,tag,url){
+  if(has){apkUrl=url;document.getElementById("askUpdVer").textContent="새 버전(v"+tag+")이 있습니다. 지금 업데이트할까요?";showLayer("askUpdateLayer");}
+  else if(manualChk){alert("현재 최신 버전입니다.");manualChk=false;}
+  else if(curLayer==="splashLayer")proceedAfterSplash();
+};
+function startOta(){showLayer("updateLayer");var _b3=window.TvOS||window.B;if(_b3&&apkUrl&&_b3.installApkFromUrl){_b3.installApkFromUrl(apkUrl);}else if(_b3&&_b3.startPendingUpdate){_b3.startPendingUpdate();}}
+function proceedAfterSplash(){
+  const done=localStorage.getItem("hp_oobe")==="1"||(B&&B.isSetupDone&&B.isSetupDone());
+  if(!done){qoStep=0;renderQo();}else goHome();
+}
+window.onload=function(){tick();var _b2=window.TvOS||window.B;if(_b2&&_b2.checkGithubUpdate)_b2.checkGithubUpdate(REPO);setTimeout(function(){if(curLayer==="splashLayer")proceedAfterSplash();},2000);};
+
+window.onUpdateProgress = function(fileName, pct) {
+  var p = Math.max(0, Math.min(100, Number(pct) || 0));
+  var bar = document.getElementById("updBarFill");
+  var pctEl = document.getElementById("updPercentLabel");
+  var fileEl = document.getElementById("updFileLabel");
+  if (bar) bar.style.width = p + "%";
+  if (pctEl) pctEl.textContent = Math.round(p) + "%";
+  if (fileEl && fileName) fileEl.textContent = "현재 다운로드 : " + fileName;
+};
+
+</script>
+
+<div id="otpLayer" class="layer qml-page" style="align-items:center;justify-content:center;text-align:center;z-index:80">
+  <div id="otpUnlinkedView" style="display:none;background:rgba(0,26,32,0.95);border:2px solid #80F0FF;border-radius:1.6vw;padding:2.6vw 3.4vw;width:66vw;gap:2.4vw;align-items:center">
+    <div style="flex:1.2;border-right:1px solid rgba(255,255,255,0.2);padding-right:2.2vw">
+      <div style="font-size:1.45vw;color:#80F0FF;margin-bottom:0.5vw">마이현플 TV 연동 (6자리 OTP)</div>
+      <div style="font-size:1.05vw;color:#D0F5FF;margin-bottom:1.2vw">마이현플 웹/앱에서 <b>TV 연동하기</b>를 누르고 아래 숫자를 입력하세요</div>
+      <div id="tvOtpCode" style="font-size:4.2vw;font-weight:800;letter-spacing:0.8vw;color:#fff;background:#00181E;padding:1vw 1.8vw;border-radius:1.1vw;border:3px solid #00E5FF;margin-bottom:1.4vw">000000</div>
+      <button class="tile" style="font-size:1.25vw;padding:0.7vw 2.2vw" onclick="closeAccountModal()">닫기</button>
+    </div>
+    <div style="flex:0.8;text-align:center">
+      <div style="font-size:1.2vw;color:#80F0FF;margin-bottom:0.7vw">계정 가입 · 로그인</div>
+      <img id="tvAccQr" style="width:14vw;height:14vw;background:#fff;padding:0.5vw;border-radius:0.8vw;display:inline-block" alt="QR">
+      <div style="font-size:0.95vw;color:#A6F4FF;margin-top:0.6vw">스마트폰 카메라로 스캔</div>
+    </div>
+  </div>
+
+  <div id="otpLinkedView" style="display:none;background:rgba(0,26,32,0.95);border:2px solid #7CFFB2;border-radius:1.6vw;padding:2.8vw 4vw;width:52vw;flex-direction:column;align-items:center;gap:1.2vw">
+    <div style="font-size:1.6vw;color:#7CFFB2">마이현플 계정 연결됨</div>
+    <div id="linkedEmailTxt" style="font-size:2.1vw;font-weight:700;color:#fff"></div>
+    <div style="font-size:1.1vw;color:#A6F4FF">클라우드 원격 리모컨 활성화 · 로그인 자동 연장 중</div>
+    <div style="display:flex;gap:1.2vw;margin-top:1vw">
+      <button class="tile" style="border-color:#FF5252;color:#FF8A80" onclick="unlinkMyHyunple()">연동 해제 (로그아웃)</button>
+      <button class="tile pri" onclick="closeAccountModal()">확인</button>
+    </div>
+  </div>
+</div>
+<script>
+const SB_URL = "https://tdvioopckgrjhxhwyrul.supabase.co";
+const SB_KEY = "sb_publishable_BbZ3-aRxUFuzln7OaFo2yw_YlfDoMwM";
+let pairTmr = null, pollTmr = null, lastCmdId = 0, otpFromOobe = false;
+
+window.getSavedAccount = function() {
+  try {
+    const r = (window.TvOS && TvOS.getAccount) ? TvOS.getAccount() : localStorage.getItem("hp_account");
+    return r ? JSON.parse(r) : null;
+  } catch (e) { return null; }
+};
+
+window.saveAccount = function(o) {
+  const s = o ? JSON.stringify(o) : "";
+  if (s) localStorage.setItem("hp_account", s); else localStorage.removeItem("hp_account");
+  if (window.TvOS && TvOS.setAccount) TvOS.setAccount(s);
+};
+
+async function keepSessionAlive() {
+  const a = window.getSavedAccount();
+  if (!a || !a.refresh_token) return;
+  try {
+    const r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: a.refresh_token })
+    });
+    const d = await r.json();
+    if (d.access_token && d.refresh_token) {
+      window.saveAccount({ email: a.email, access_token: d.access_token, refresh_token: d.refresh_token });
+    }
+  } catch (e) {}
+}
+setInterval(keepSessionAlive, 45 * 60 * 1000);
+setTimeout(keepSessionAlive, 4000);
+
+window.openAccountModal = function(oobe) {
+  otpFromOobe = !!oobe;
+  const saved = window.getSavedAccount();
+  const unlinked = document.getElementById("otpUnlinkedView");
+  const linked = document.getElementById("otpLinkedView");
+
+  if (saved && saved.email) {
+    unlinked.style.display = "none";
+    linked.style.display = "flex";
+    document.getElementById("linkedEmailTxt").textContent = saved.email;
+    showLayer("otpLayer");
+    return;
+  }
+
+  linked.style.display = "none";
+  unlinked.style.display = "flex";
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById("tvOtpCode").textContent = otp;
+  document.getElementById("tvAccQr").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent("https://hypl-group.github.io/hyunple-tv-os/?code=" + otp);
+  showLayer("otpLayer");
+
+  if (pairTmr) clearInterval(pairTmr);
+  pairTmr = setInterval(async function() {
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/tv_pairing?code=eq." + otp + "&select=*", {
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+      });
+      const rows = await r.json();
+      if (rows && rows.length && rows[0].email) {
+        window.saveAccount({
+          email: rows[0].email,
+          access_token: rows[0].access_token || "",
+          refresh_token: rows[0].refresh_token || ""
+        });
+        if (pairTmr) { clearInterval(pairTmr); pairTmr = null; }
+        startCloudRemote();
+        if (otpFromOobe) finishOobe(); else openSettings();
+      }
+    } catch (e) {}
+  }, 2000);
+};
+
+window.unlinkMyHyunple = function() {
+  window.saveAccount(null);
+  if (pollTmr) { clearInterval(pollTmr); pollTmr = null; }
+  openSettings();
+};
+
+window.closeAccountModal = function() {
+  if (pairTmr) { clearInterval(pairTmr); pairTmr = null; }
+  if (otpFromOobe) renderQo(); else openSettings();
+};
+
+function startCloudRemote() {
+  if (pollTmr) clearInterval(pollTmr);
+  const a = window.getSavedAccount();
+  if (!a || !a.email) return;
+  pollTmr = setInterval(async function() {
+    try {
+      const r = await fetch(SB_URL + "/rest/v1/tv_remote_cmds?user_email=eq." + encodeURIComponent(a.email) + "&id=gt." + lastCmdId + "&order=id.asc&limit=5", {
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+      });
+      const cmds = await r.json();
+      if (cmds && cmds.length) {
+        for (const c of cmds) {
+          if (lastCmdId > 0 && window.TvOS && TvOS.execRoot) {
+            if (c.cmd_type === "key") TvOS.execRoot("input keyevent " + parseInt(c.payload));
+            else if (c.cmd_type === "text") TvOS.execRoot('input text "' + c.payload.replace(/"/g, "") + '"');
+          }
+          lastCmdId = Math.max(lastCmdId, c.id);
+        }
+      } else if (lastCmdId === 0) {
+        const lr = await fetch(SB_URL + "/rest/v1/tv_remote_cmds?user_email=eq." + encodeURIComponent(a.email) + "&order=id.desc&limit=1", {
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+        });
+        const l = await lr.json();
+        lastCmdId = (l && l.length) ? l[0].id : 1;
+      }
+    } catch (e) {}
+  }, 1200);
+}
+setTimeout(startCloudRemote, 2500);
+</script>
+
+
+<div id="storeLayer" class="layer qml-page">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:3vw">마이현플 스토어</div><div style="font-size:1.25vw;color:#A6F4FF;margin-top:.4vw">TV 전용 앱과 게임을 원클릭으로 설치합니다.</div></div>
+    <button class="tile" onclick="goHome()">홈으로</button>
+  </div>
+  <div class="qo-row" style="margin-top:1.4vw" id="storeCatTabs"></div>
+  <div class="media-grid" id="storeGrid"></div>
+</div>
+<script>
+const DEFAULT_STORE_APPS = [
+  { id: "smarttube", name: "SmartTube (광고 없는 유튜브 TV)", cat: "추천 앱", desc: "리모컨 최적화 4K 유튜브 클라이언트", pkg: "com.liskovsoft.smarttubetv.beta", url: "https://https://github.com" },
+  { id: "kodi", name: "Kodi 미디어 센터", cat: "추천 앱", desc: "로컬/네트워크 고화질 영상 플레이어", pkg: "org.xbmc.kodi", url: "" },
+  { id: "retroarch", name: "RetroArch TV 게임기", cat: "게임", desc: "고전 콘솔 에뮬레이터 통합 플랫폼", pkg: "com.retroarch", url: "" },
+  { id: "tailscale", name: "Tailscale VPN", cat: "도구", desc: "외부망 기기 간 보안 터널 연결", pkg: "com.tailscale.ipn", url: "" }
+];
+let curStoreCat = "전체";
+
+window.openStore = function(cat) {
+  if (cat) curStoreCat = cat;
+  const cats = ["전체", "추천 앱", "게임", "도구"];
+  const tabBox = document.getElementById("storeCatTabs");
+  tabBox.innerHTML = "";
+  cats.forEach(function(c) {
+    const b = document.createElement("button");
+    b.className = "tile" + (c === curStoreCat ? " sel" : "");
+    b.textContent = c;
+    b.onclick = function() { openStore(c); };
+    tabBox.appendChild(b);
+  });
+
+  const grid = document.getElementById("storeGrid");
+  grid.innerHTML = "";
+  const list = curStoreCat === "전체" ? DEFAULT_STORE_APPS : DEFAULT_STORE_APPS.filter(a => a.cat === curStoreCat);
+  list.forEach(function(app) {
+    const card = document.createElement("div");
+    card.className = "m-card";
+    card.style.cssText = "text-align:left;padding:1.5vw;display:flex;flex-direction:column;justify-content:space-between;gap:1vw;border:1px solid rgba(128,240,255,0.28)";
+    card.innerHTML = '<div><div style="font-size:0.95vw;color:#80F0FF">' + app.cat + '</div><div style="font-size:1.5vw;margin:0.3vw 0">' + app.name + '</div><div style="font-size:1.1vw;color:#D0F5FF">' + app.desc + '</div></div>' +
+      '<div style="display:flex;gap:0.7vw"><button class="tile pri" style="flex:1" onclick="installStoreApp(\'' + app.id + '\')">설치 / 실행</button></div>';
+    grid.appendChild(card);
+  });
+  showLayer("storeLayer");
+};
+
+window.installStoreApp = function(id) {
+  const app = DEFAULT_STORE_APPS.find(a => a.id === id);
+  if (!app) return;
+  if (!app.url) {
+    if (window.TvOS && TvOS.execRoot) TvOS.execRoot("monkey -p " + app.pkg + " -c android.intent.category.LAUNCHER 1");
+    alert(app.name + " 실행을 시도했습니다. (APK 배포 링크 연결 준비 중)");
+    return;
+  }
+  if (window.TvOS && TvOS.installApkFromUrl) {
+    alert(app.name + " 백그라운드 다운로드 및 무음 설치를 시작합니다!");
+    TvOS.installApkFromUrl(app.url);
+  }
+};
+</script>
+
+<script>
+
+function isNewerVer(lat, cur) {
+  const l = lat.split('.').map(n => parseInt(n, 10) || 0);
+  const c = cur.split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(l.length, c.length); i++) {
+    if ((l[i] || 0) > (c[i] || 0)) return true;
+    if ((l[i] || 0) < (c[i] || 0)) return false;
+  }
+  return false;
+}
+
+window.openUpdatePage = async function() {
+  const curVer = (window.TvOS && TvOS.getVersion) ? TvOS.getVersion() : "1.0.0";
+  showLayer("askUpdateLayer");
+  const titleEl = document.querySelector("#askUpdateLayer .dialog-box div");
+  const descEl = document.getElementById("askUpdVer");
+  const startBtn = document.querySelector("#askUpdateLayer .tile.pri");
+  if (titleEl) titleEl.textContent = "시스템 업데이트 확인 중...";
+  if (descEl) descEl.textContent = "현재 버전: v" + curVer;
+  if (startBtn) startBtn.style.display = "none";
+
+  try {
+    const r = await fetch("https://api.github.com/repos/hypl-group/hyunple-tv-os/releases/latest");
+    const rel = await r.json();
+    const latestTag = (rel.tag_name || "").replace(/^v/, "");
+    const asset = (rel.assets || []).find(a => a.name && a.name.endsWith(".apk"));
+    if (asset && latestTag && isNewerVer(latestTag, curVer)) {
+      apkUrl = asset.browser_download_url;
+      if (titleEl) titleEl.textContent = "새 업데이트가 있습니다 (v" + latestTag + ")";
+      if (descEl) descEl.textContent = "현재: v" + curVer + " → 최신: v" + latestTag;
+      if (startBtn) {
+        startBtn.textContent = "업데이트 시작";
+        startBtn.style.display = "inline-block";
+      }
+    } else {
+      if (titleEl) titleEl.textContent = "최신 버전을 사용 중입니다";
+      if (descEl) descEl.textContent = "현재 버전: v" + curVer;
+    }
+  } catch (e) {
+    if (titleEl) titleEl.textContent = "업데이트 확인 실패";
+    if (descEl) descEl.textContent = "네트워크 연결을 확인하세요.";
+  }
+};
+
+</script>
+
+<script>
+let lastBrowserUrl = "https://www.google.com";
+window.onNativeBrowserUrl = function(u) {
+  if (u && u !== "about:blank") {
+    lastBrowserUrl = u;
+    const bar = document.getElementById("tvUrlBar");
+    if (bar) bar.textContent = u;
+  }
+};
+
+function getBrowserTopPx() {
+  const bar = document.getElementById("tvBrowserBar");
+  return bar ? Math.round(bar.getBoundingClientRect().bottom * (window.devicePixelRatio || 1)) : 80;
+}
+
+window.openBrowser = function(url) {
+  showLayer("browserLayer");
+  const target = url || lastBrowserUrl || "https://www.google.com";
+  setTimeout(function() {
+    if (window.TvOS && TvOS.openNativeBrowser) TvOS.openNativeBrowser(target, getBrowserTopPx());
+  }, 60);
+};
+
+window.loadTvUrl = function(raw) {
+  let u = (raw || "").trim();
+  if (!u) return;
+  if (!/^https?:\/\//i.test(u)) {
+    if (u.includes(".") && !u.includes(" ")) u = "https://" + u;
+    else u = "https://www.google.com/search?q=" + encodeURIComponent(u);
+  }
+  lastBrowserUrl = u;
+  document.getElementById("tvUrlBar").textContent = u;
+  showLayer("browserLayer");
+  setTimeout(function() {
+    if (window.TvOS && TvOS.openNativeBrowser) TvOS.openNativeBrowser(u, getBrowserTopPx());
+  }, 60);
+};
+
+window.tvBrowserBack = function() {
+  if (window.TvOS && TvOS.nativeBrowserNav) TvOS.nativeBrowserNav("back");
+  else goHome();
+};
+
+window.tvBrowserReload = function() {
+  if (window.TvOS && TvOS.nativeBrowserNav) TvOS.nativeBrowserNav("reload");
+};
+
+window.openBrowserUrlInput = function() {
+  if (window.TvOS && TvOS.closeNativeBrowser) TvOS.closeNativeBrowser();
+  openInputModal("웹 주소 또는 검색어 입력", "예: naver.com 또는 검색어", function(val) {
+    if (val && val.trim()) loadTvUrl(val.trim());
+    else openBrowser();
+  });
+  const cancelBtn = document.getElementById("inCancel");
+  if (cancelBtn) cancelBtn.onclick = function() { document.getElementById("tvInputModal").style.display = "none"; openBrowser(); };
+};
+</script>
+</body>
+</html>

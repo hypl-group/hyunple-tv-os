@@ -1,0 +1,119 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.hyunple.tv"
+4    android:versionCode="17987201"
+5    android:versionName="2.5.3" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:3:5-67
+11-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:3:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:4:5-79
+12-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:4:22-76
+13    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+13-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:5:5-76
+13-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:5:22-73
+14    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+14-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:6:5-76
+14-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:6:22-73
+15    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+15-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:7:5-79
+15-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:7:22-76
+16    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+16-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:8:5-81
+16-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:8:22-78
+17    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+17-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:9:5-80
+17-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:9:22-77
+18    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+18-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:10:5-82
+18-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:10:22-79
+19
+20    <permission
+20-->[androidx.core:core:1.12.0] /home/user/.gradle/caches/transforms-3/4dde0fce54f6341b6da19770f76a2130/transformed/core-1.12.0/AndroidManifest.xml:22:5-24:47
+21        android:name="com.hyunple.tv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+21-->[androidx.core:core:1.12.0] /home/user/.gradle/caches/transforms-3/4dde0fce54f6341b6da19770f76a2130/transformed/core-1.12.0/AndroidManifest.xml:23:9-81
+22        android:protectionLevel="signature" />
+22-->[androidx.core:core:1.12.0] /home/user/.gradle/caches/transforms-3/4dde0fce54f6341b6da19770f76a2130/transformed/core-1.12.0/AndroidManifest.xml:24:9-44
+23
+24    <uses-permission android:name="com.hyunple.tv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+24-->[androidx.core:core:1.12.0] /home/user/.gradle/caches/transforms-3/4dde0fce54f6341b6da19770f76a2130/transformed/core-1.12.0/AndroidManifest.xml:26:5-97
+24-->[androidx.core:core:1.12.0] /home/user/.gradle/caches/transforms-3/4dde0fce54f6341b6da19770f76a2130/transformed/core-1.12.0/AndroidManifest.xml:26:22-94
+25
+26    <application
+26-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:12:5-32:19
+27        android:allowBackup="true"
+27-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:13:9-35
+28        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+28-->[androidx.core:core:1.12.0] /home/user/.gradle/caches/transforms-3/4dde0fce54f6341b6da19770f76a2130/transformed/core-1.12.0/AndroidManifest.xml:28:18-86
+29        android:debuggable="true"
+30        android:extractNativeLibs="false"
+31        android:label="Hyunple TV"
+31-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:14:9-35
+32        android:theme="@style/Theme.AppCompat.NoActionBar"
+32-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:15:9-59
+33        android:usesCleartextTraffic="true" >
+33-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:16:9-44
+34        <activity
+34-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:17:9-31:20
+35            android:name="com.hyunple.tv.MainActivity"
+35-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:18:13-41
+36            android:clearTaskOnLaunch="true"
+36-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:23:13-45
+37            android:exported="true"
+37-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:19:13-36
+38            android:launchMode="singleTask"
+38-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:21:13-44
+39            android:screenOrientation="landscape"
+39-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:20:13-50
+40            android:stateNotNeeded="true" >
+40-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:22:13-42
+41            <intent-filter>
+41-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:24:13-30:29
+42                <action android:name="android.intent.action.MAIN" />
+42-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:25:17-69
+42-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:25:25-66
+43
+44                <category android:name="android.intent.category.HOME" />
+44-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:26:17-73
+44-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:26:27-70
+45                <category android:name="android.intent.category.DEFAULT" />
+45-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:27:17-76
+45-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:27:27-73
+46                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+46-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:28:17-86
+46-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:28:27-83
+47                <category android:name="android.intent.category.LAUNCHER" />
+47-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:29:17-77
+47-->/mnt/c/Users/user/Downloads/커롬/s6lite/HyunpleTV_Android/app/src/main/AndroidManifest.xml:29:27-74
+48            </intent-filter>
+49        </activity>
+50
+51        <provider
+51-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
+52            android:name="androidx.startup.InitializationProvider"
+52-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:25:13-67
+53            android:authorities="com.hyunple.tv.androidx-startup"
+53-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:26:13-68
+54            android:exported="false" >
+54-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:27:13-37
+55            <meta-data
+55-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:29:13-31:52
+56                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+56-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:30:17-75
+57                android:value="androidx.startup" />
+57-->[androidx.emoji2:emoji2:1.2.0] /home/user/.gradle/caches/transforms-3/ebd7e8b0739ea5852a86f1ec4bdee03d/transformed/emoji2-1.2.0/AndroidManifest.xml:31:17-49
+58            <meta-data
+58-->[androidx.lifecycle:lifecycle-process:2.4.1] /home/user/.gradle/caches/transforms-3/e31b4c49acd42e650810370e70a68f68/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:31:13-33:52
+59                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+59-->[androidx.lifecycle:lifecycle-process:2.4.1] /home/user/.gradle/caches/transforms-3/e31b4c49acd42e650810370e70a68f68/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:32:17-78
+60                android:value="androidx.startup" />
+60-->[androidx.lifecycle:lifecycle-process:2.4.1] /home/user/.gradle/caches/transforms-3/e31b4c49acd42e650810370e70a68f68/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:33:17-49
+61        </provider>
+62    </application>
+63
+64</manifest>
