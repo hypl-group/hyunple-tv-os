@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>마이현플 TV 리모컨 & 로그인</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:sans-serif}
   body{background:#00323B;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
@@ -21,7 +20,7 @@
 <body>
   <div id="authBox" class="card">
     <h2 style="color:#80F0FF">마이현플(My Hyunple)</h2>
-    <p style="font-size:13px;color:#A6F4FF">TV 연동 및 클라우드 리모컨 로그인</p>
+    <p style="font-size:12px;color:#A6F4FF">TV 연동 및 클라우드 리모컨 (v2)</p>
     <button class="google" onclick="loginGoogle()">Google 계정으로 계속하기</button>
     <input id="em" type="email" placeholder="이메일 입력 (예: test@gmail.com)">
     <input id="pw" type="password" placeholder="비밀번호 (6자 이상)">
@@ -35,7 +34,7 @@
     <div id="pairDoneMsg" style="font-size:13px;color:#7CFFB2;display:none">TV 자동 로그인 승인 완료!</div>
     <div class="pad">
       <div></div><button onclick="sendCmd('key','19')">▲</button><div></div>
-      <button onclick="sendCmd('key','21')">◀</button><button class="ok" onclick="sendCmd('key','23')">확인</button><button class="sendCmd" onclick="sendCmd('key','22')">▶</button>
+      <button onclick="sendCmd('key','21')">◀</button><button class="ok" onclick="sendCmd('key','23')">확인</button><button onclick="sendCmd('key','22')">▶</button>
       <div></div><button onclick="sendCmd('key','20')">▼</button><div></div>
     </div>
     <div class="row"><button onclick="sendCmd('key','4')">뒤로</button><button onclick="sendCmd('key','3')">홈</button><button onclick="sendCmd('key','26')">전원</button></div>
@@ -44,46 +43,80 @@
   </div>
 <script>
 const SB_URL="https://tdvioopckgrjhxhwyrul.supabase.co",SB_KEY="sb_publishable_BbZ3-aRxUFuzln7OaFo2yw_YlfDoMwM",REDIR="https://hypl-group.github.io/hyunple-tv-os/";
-const sb=supabase.createClient(SB_URL,SB_KEY);
-const params=new URLSearchParams(location.search),pairCode=params.get("code")||localStorage.getItem("hp_pair_code")||"";
+const params=new URLSearchParams(location.search);
+const hashParams=new URLSearchParams(location.hash.replace(/^#/,""));
+const pairCode=params.get("code")||localStorage.getItem("hp_pair_code")||"";
 if(params.get("code"))localStorage.setItem("hp_pair_code",params.get("code"));
 
-async function checkUser(){
-  const{data:{session}}=await sb.auth.getSession();
-  if(session&&session.user&&session.user.email){
-    document.getElementById("authBox").style.display="none";
-    document.getElementById("remoteBox").style.display="flex";
-    document.getElementById("userMail").textContent=session.user.email;
-    if(pairCode){
-      await sb.from("tv_pairing").upsert({code:pairCode,email:session.user.email,access_token:session.access_token,refresh_token:session.refresh_token});
-      localStorage.removeItem("hp_pair_code");
-      document.getElementById("pairDoneMsg").style.display="block";
-    }
+async function handleSession(accessToken, refreshToken){
+  const r=await fetch(SB_URL+"/auth/v1/user",{headers:{apikey:SB_KEY,Authorization:"Bearer "+accessToken}});
+  const u=await r.json();
+  if(u&&u.email){
+    localStorage.setItem("hp_web_sess",JSON.stringify({email:u.email,access_token:accessToken,refresh_token:refreshToken||""}));
+    showRemote(u.email,accessToken,refreshToken||"");
   }
 }
-async function loginGoogle(){
-  const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:REDIR}});
-  if(error)alert("구글 로그인 오류: "+error.message);
+
+async function showRemote(email,accessToken,refreshToken){
+  document.getElementById("authBox").style.display="none";
+  document.getElementById("remoteBox").style.display="flex";
+  document.getElementById("userMail").textContent=email;
+  if(pairCode){
+    await fetch(SB_URL+"/rest/v1/tv_pairing",{
+      method:"POST",
+      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},
+      body:JSON.stringify({code:pairCode,email:email,access_token:accessToken,refresh_token:refreshToken})
+    });
+    localStorage.removeItem("hp_pair_code");
+    document.getElementById("pairDoneMsg").style.display="block";
+  }
 }
+
+function loginGoogle(){
+  location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(REDIR);
+}
+
 async function loginEmail(){
   const email=document.getElementById("em").value.trim(),password=document.getElementById("pw").value;
   if(!email||password.length<6){alert("이메일과 6자 이상 비밀번호를 입력하세요.");return;}
-  const{error}=await sb.auth.signInWithPassword({email,password});
-  if(error)alert("로그인 오류: "+error.message);else checkUser();
+  const r=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{
+    method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})
+  });
+  const d=await r.json();
+  if(d.access_token)handleSession(d.access_token,d.refresh_token);
+  else alert("로그인 오류: "+(d.error_description||d.msg||JSON.stringify(d)));
 }
+
 async function signupEmail(){
   const email=document.getElementById("em").value.trim(),password=document.getElementById("pw").value;
   if(!email||password.length<6){alert("이메일과 6자 이상 비밀번호를 입력하세요.");return;}
-  const{data,error}=await sb.auth.signUp({email,password});
-  if(error)alert("가입 오류: "+error.message);
-  else if(!data.session)alert("가입 완료! Supabase에서 Confirm email을 끄거나 이메일 인증 후 로그인하세요.");
-  else checkUser();
+  const r=await fetch(SB_URL+"/auth/v1/signup",{
+    method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})
+  });
+  const d=await r.json();
+  if(d.access_token)handleSession(d.access_token,d.refresh_token);
+  else if(d.id)alert("가입 완료! 이제 로그인 버튼을 누르세요.");
+  else alert("가입 오류: "+(d.error_description||d.msg||JSON.stringify(d)));
 }
-async function logout(){await sb.auth.signOut();location.reload();}
-async function sendCmd(t,v){const m=document.getElementById("userMail").textContent;if(m)await sb.from("tv_remote_cmds").insert({user_email:m,cmd_type:t,payload:v});}
+
+function logout(){localStorage.removeItem("hp_web_sess");location.href=REDIR;}
+
+async function sendCmd(t,v){
+  const m=document.getElementById("userMail").textContent;
+  if(!m)return;
+  await fetch(SB_URL+"/rest/v1/tv_remote_cmds",{
+    method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({user_email:m,cmd_type:t,payload:v})
+  });
+}
 function sendTxt(){const v=document.getElementById("txtInp").value.trim();if(v){sendCmd("text",v);document.getElementById("txtInp").value="";}}
-sb.auth.onAuthStateChange(()=>checkUser());
-checkUser();
+
+(function init(){
+  const hTok=hashParams.get("access_token");
+  if(hTok){history.replaceState(null,"",location.pathname+location.search);handleSession(hTok,hashParams.get("refresh_token"));return;}
+  const saved=localStorage.getItem("hp_web_sess");
+  if(saved){try{const s=JSON.parse(saved);if(s.email)showRemote(s.email,s.access_token,s.refresh_token);}catch(e){}}
+})();
 </script>
 </body>
 </html>
