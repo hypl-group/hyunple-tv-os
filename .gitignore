@@ -3,6 +3,6 @@ HyunpleTV_Android/build/
 HyunpleTV_Android/app/build/
 HyunpleTV_Android/local.properties
 releases/
-up_param_extracted/
-up_param_new.bin
-up_param_orig.bin
+*.zip
+*.img
+*.tar
