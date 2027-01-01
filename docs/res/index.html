@@ -1223,6 +1223,7 @@ function toggleTvSleep(force) {
 }
 </script>
 
+<script>
 window.onResUpdateResult = function(status, ver) {
   if (status === 'updated') alert('새 리소스(' + ver + ')가 적용되었습니다!');
   else if (status === 'latest') alert('이미 최신 리소스(' + ver + ')입니다.');
@@ -1245,7 +1246,7 @@ let adTimer = null;
 function resolveResFileUrl(fname) {
   const base = window.location.href.startsWith('file:///data/')
     ? window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1)
-    : 'https://github.io';
+    : 'https://hypl-group.github.io/hyunple-tv-os/res/';
   return base + fname;
 }
 
@@ -1291,5 +1292,6 @@ function initAdRotator() {
     .catch(() => {});
 }
 window.addEventListener('load', initAdRotator);
+</script>
 </body>
 </html>
