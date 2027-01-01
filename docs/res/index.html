@@ -1239,10 +1239,7 @@ let adIdx = 0;
 let adTimer = null;
 
 function resolveResFileUrl(fname) {
-  const base = window.location.href.startsWith('file:///data/')
-    ? window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1)
-    : 'https://hypl-group.github.io/hyunple-tv-os/res/';
-  return base + fname;
+  return 'https://hypl-group.github.io/hyunple-tv-os/res/' + fname;
 }
 
 function renderAdSlide(i) {
