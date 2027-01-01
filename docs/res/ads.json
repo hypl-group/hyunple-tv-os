@@ -1,0 +1,7 @@
+{
+  "interval_sec": 6,
+  "ads": [
+    { "image": "ad1.png", "url": "https://github.io" },
+    { "image": "ad2.png", "url": "https://github.io" }
+  ]
+}
