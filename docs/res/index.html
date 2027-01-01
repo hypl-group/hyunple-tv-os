@@ -108,19 +108,10 @@ window.alert = function(msg) { window.showToast(msg); };
 <div id="setupLayer" class="layer"></div>
 <div id="homeLayer" class="layer">
   <div class="top-status"><span id="usbBadge" style="display:none;color:#80F0FF">🔌 USB 연결됨</span><span id="wifiBadge">● Wi-Fi</span><span id="clockText">00:00</span></div>
-  <div id="homeAdBanner" class="m-card" onclick="openCurrentAd()" style="position:fixed;top:5.2vw;right:3.5vw;width:32vw;height:10vw;border-radius:1.4vw;background:rgba(0,32,42,0.88);border:1px solid rgba(128,240,255,0.32);overflow:hidden;cursor:pointer;z-index:15;display:flex;align-items:center;justify-content:center">
-    <img id="homeAdImg" style="display:none;width:100%;height:100%;object-fit:cover;transition:opacity 0.35s ease" />
-    <div id="homeAdFallback" style="width:100%;padding:1.2vw 1.5vw;display:flex;align-items:center;justify-content:space-between;gap:1vw">
-      <div style="min-width:0">
-        <div style="font-size:0.85vw;font-weight:800;color:#80F0FF;letter-spacing:0.5px">HYUNPLE GROUP · SPONSOR</div>
-        <div style="font-size:1.25vw;font-weight:800;color:#fff;margin-top:0.25vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">현플 스마트홈 & 공식 포털</div>
-        <div style="font-size:0.95vw;color:#A6F4FF;margin-top:0.15vw">스마트폰으로 TV 원격 제어 및 최신 릴리스 확인</div>
-      </div>
-      <div style="font-size:1.1vw;font-weight:800;background:#00E5FF;color:#002128;padding:0.5vw 1vw;border-radius:0.8vw;flex-shrink:0">열기</div>
-    </div>
+  <div id="homeAdBanner" class="m-card" onclick="openCurrentAd()" style="display:none;position:fixed;top:5.2vw;right:3.5vw;width:32vw;height:10vw;border-radius:1.4vw;border:1px solid rgba(128,240,255,0.28);overflow:hidden;cursor:pointer;z-index:15;box-shadow:0 8px 24px rgba(0,0,0,0.45)">
+    <img id="homeAdImg" style="width:100%;height:100%;object-fit:cover;display:block" />
     <div id="homeAdDots" style="position:absolute;bottom:0.6vw;right:0.9vw;display:flex;gap:0.4vw"></div>
   </div>
-  <div class="dock-bar" id="dockBar"></div>
 </div>
 <div id="settingsLayer" class="layer qml-page">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -545,7 +536,9 @@ function openSettings(catIdx) {
       name: "기기 및 업데이트",
       items: [
         { t: "시스템 정보", d: "현플 TV OS v" + ver + " (" + (st.model || "Android TV") + ")", fn: function() { handleSysInfoTap(); } },
-        { t: "시스템 업데이트", d: "최신 버전 확인 및 OTA 설치", fn: function() { openUpdatePage(); } }
+        { t: "시스템 업데이트", d: "최신 버전 확인 및 OTA 설치", fn: function() { openUpdatePage(); } },
+        { t: "리소스 업데이트", d: "현재 v" + (((window.TvOS||window.B)&&((window.TvOS||window.B).getResVersion))?(window.TvOS||window.B).getResVersion():"1.0.0") + " · 재부팅 없이 화면/배너 리소스만 업데이트", fn: function() { triggerManualResUpdate(); } },
+        { t: "자동 리소스 업데이트", d: (((window.TvOS||window.B)&&((window.TvOS||window.B).isAutoResUpdateEnabled)&&((window.TvOS||window.B).isAutoResUpdateEnabled()))?"켜짐 (다음 실행 시 자동 적용)":"꺼짐 (원할 때 수동으로 업데이트)"), fn: function() { toggleAutoResUpdate(); } }
       ]
     },
     {
@@ -1230,11 +1223,13 @@ window.onResUpdateResult = function(status, ver) {
   else alert('리소스 서버 확인 중 오류가 발생했습니다.');
 };
 window.toggleAutoResUpdate = function() {
+  var _b = window.TvOS || window.B;
   if (!_b || !_b.isAutoResUpdateEnabled || !_b.setAutoResUpdateEnabled) { alert('시스템 업데이트 후 사용할 수 있습니다.'); return; }
   _b.setAutoResUpdateEnabled(!_b.isAutoResUpdateEnabled());
   openSettings(3);
 };
 window.triggerManualResUpdate = function() {
+  var _b = window.TvOS || window.B;
   if (_b && _b.checkResourceUpdate) _b.checkResourceUpdate(true);
   else alert('시스템 업데이트 후 사용할 수 있습니다.');
 };
@@ -1254,17 +1249,17 @@ function renderAdSlide(i) {
   if (!adSlides.length) return;
   adIdx = (i + adSlides.length) % adSlides.length;
   const item = adSlides[adIdx];
+  const box = document.getElementById('homeAdBanner');
   const img = document.getElementById('homeAdImg');
-  const fb = document.getElementById('homeAdFallback');
   const dots = document.getElementById('homeAdDots');
   if (img && item.image) {
-    img.onload = () => { img.style.display = 'block'; if (fb) fb.style.display = 'none'; };
-    img.onerror = () => { img.style.display = 'none'; if (fb) fb.style.display = 'flex'; };
+    img.onload = () => { if (box) box.style.display = 'block'; };
+    img.onerror = () => { if (box) box.style.display = 'none'; };
     img.src = resolveResFileUrl(item.image) + '?v=' + Date.now();
   }
   if (dots) {
     dots.innerHTML = adSlides.length > 1
-      ? adSlides.map((_, idx) => `<span style="width:0.55vw;height:0.55vw;border-radius:50%;background:${idx===adIdx?'#00E5FF':'rgba(255,255,255,0.4)'}"></span>`).join('')
+      ? adSlides.map((_, idx) => `<span style="width:0.55vw;height:0.55vw;border-radius:50%;background:${idx===adIdx?'#00E5FF':'rgba(255,255,255,0.45)'}"></span>`).join('')
       : '';
   }
 }
