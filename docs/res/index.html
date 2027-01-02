@@ -1283,6 +1283,15 @@ function initAdRotator() {
     .catch(() => {});
 }
 window.addEventListener('load', initAdRotator);
+setTimeout(function() {
+  try {
+    if (typeof curLayer !== 'undefined' && curLayer === 'splashLayer' && typeof proceedAfterSplash === 'function') {
+      proceedAfterSplash();
+    }
+  } catch (e) {
+    if (typeof goHome === 'function') goHome();
+  }
+}, 1800);
 </script>
 </body>
 </html>
